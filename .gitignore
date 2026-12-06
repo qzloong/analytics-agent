@@ -9,3 +9,4 @@ __pycache__/
 # ============ 数据与产物 ============
 chat_history.json
 *.log
+demo_frames/

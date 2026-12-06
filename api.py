@@ -158,9 +158,14 @@ def build_chart(columns, rows, chart_type):
     dim_cols = [c for c in columns if c != value_col]
     value_idx = columns.index(value_col)
 
-    # 多系列：两个及以上维度列，第一个分组、第二个做 x 轴
+    # 多系列：两个及以上维度列，一个做 x 轴、另一个做分组
+    #   W7-demo 事故：模型列顺序不稳定（month|team|cnt 或 team|month|cnt），
+    #   不能按"第一个/最后一个"猜。按语义找：带时间特征的列做 x 轴（趋势图才有意义）
     if len(dim_cols) >= 2:
-        group_col, x_col = dim_cols[0], dim_cols[-1]
+        time_words = ("month", "date", "time", "year", "月份", "日期", "时间", "年")
+        time_cols = [c for c in dim_cols if any(w in c.lower() for w in time_words)]
+        x_col = time_cols[0] if time_cols else dim_cols[-1]
+        group_col = next(c for c in dim_cols if c != x_col)
         g_idx, x_idx = columns.index(group_col), columns.index(x_col)
         x_values = sorted({str(row[x_idx]) for row in rows})  # 月份等时间维度要排序
         grouped = {}
