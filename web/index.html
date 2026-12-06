@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智能问数助手</title>
+<!-- ECharts 从公共 CDN 加载；断网时图表区会降级提示，不影响表格和结论 -->
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: #f5f6f8; color: #1f2329; height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  header {
+    background: #fff; border-bottom: 1px solid #e5e6eb; padding: 16px 24px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  header h1 { font-size: 17px; font-weight: 600; }
+  header .badge { font-size: 12px; color: #86909c; background: #f2f3f5; padding: 3px 9px; border-radius: 12px; }
+  #chat { flex: 1; overflow-y: auto; padding: 24px; max-width: 860px; width: 100%; margin: 0 auto; }
+  .msg { margin-bottom: 20px; display: flex; }
+  .msg.user { justify-content: flex-end; }
+  .bubble {
+    max-width: 92%; padding: 14px 18px; border-radius: 12px; line-height: 1.6; font-size: 14px;
+  }
+  .msg.user .bubble { background: #165dff; color: #fff; border-bottom-right-radius: 2px; }
+  .msg.bot .bubble { background: #fff; border: 1px solid #e5e6eb; border-bottom-left-radius: 2px; width: 92%; }
+  .section-title { font-size: 12px; color: #86909c; margin: 14px 0 6px; font-weight: 600; letter-spacing: .5px; }
+  .section-title:first-child { margin-top: 0; }
+  .conclusion { background: #f2f7ff; border-left: 3px solid #165dff; padding: 10px 14px; border-radius: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border: 1px solid #e5e6eb; padding: 7px 12px; text-align: left; }
+  th { background: #f7f8fa; font-weight: 600; }
+  .chart { width: 100%; height: 300px; margin-top: 4px; }
+  .chart-fallback { color: #86909c; font-size: 13px; padding: 20px; text-align: center; background: #f7f8fa; border-radius: 6px; }
+  details { margin-top: 4px; }
+  summary { cursor: pointer; color: #165dff; font-size: 13px; }
+  pre { background: #f7f8fa; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 12px; margin-top: 8px; white-space: pre-wrap; }
+  .thinking { color: #86909c; font-size: 13px; }
+  #inputbar { background: #fff; border-top: 1px solid #e5e6eb; padding: 16px 24px; }
+  #inputbar form { max-width: 860px; margin: 0 auto; display: flex; gap: 12px; }
+  #question {
+    flex: 1; padding: 12px 16px; border: 1px solid #e5e6eb; border-radius: 8px;
+    font-size: 14px; outline: none; font-family: inherit;
+  }
+  #question:focus { border-color: #165dff; }
+  button {
+    background: #165dff; color: #fff; border: none; padding: 0 28px; border-radius: 8px;
+    font-size: 14px; cursor: pointer; font-family: inherit;
+  }
+  button:disabled { background: #94bfff; cursor: not-allowed; }
+  .hint { max-width: 860px; margin: 10px auto 0; font-size: 12px; color: #86909c; }
+  .hint span { cursor: pointer; color: #165dff; margin-right: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📊 智能问数助手</h1>
+  <span class="badge">RAG + Text2SQL + 三件套</span>
+</header>
+
+<div id="chat">
+  <div class="msg bot"><div class="bubble">
+    <div class="conclusion">你好，我是研发效能问数助手。用自然语言问我数据问题，我会生成 SQL、执行查询，并返回表格、图表和结论。</div>
+  </div></div>
+</div>
+
+<div id="inputbar">
+  <form id="form">
+    <input id="question" autocomplete="off" placeholder="例如：各团队2026年3月的人均产出是多少？" />
+    <button id="send" type="submit">发送</button>
+  </form>
+  <div class="hint">
+    试试：<span onclick="ask('各团队2026年3月的人均产出是多少？')">各团队人均产出</span>
+    <span onclick="ask('业务一组2026年各月发布卡片数的变化趋势是什么？')">每月变化趋势</span>
+    <span onclick="ask('2026年3月各状态卡片有多少张？')">各状态卡片数</span>
+  </div>
+</div>
+
+<script>
+const chat = document.getElementById('chat');
+const form = document.getElementById('form');
+const input = document.getElementById('question');
+const sendBtn = document.getElementById('send');
+let busy = false;
+
+function el(tag, cls, html) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html !== undefined) n.innerHTML = html;
+  return n;
+}
+
+function renderTable(table) {
+  const t = el('table');
+  const head = el('tr');
+  table.columns.forEach(c => head.appendChild(el('th', null, c)));
+  t.appendChild(head);
+  table.rows.forEach(row => {
+    const tr = el('tr');
+    row.forEach(v => tr.appendChild(el('td', null, v === null ? 'NULL' : String(v))));
+    t.appendChild(tr);
+  });
+  return t;
+}
+
+function renderChart(chart, container) {
+  // chart 为 null = 后端判定"没有数值列"，这种结果本就不该画图（如纯文本答案）
+  if (!chart) {
+    container.appendChild(el('div', 'chart-fallback', '该结果没有数值列，无需绘图（表格数据完整）'));
+    return;
+  }
+  if (typeof echarts === 'undefined') {
+    container.appendChild(el('div', 'chart-fallback', '图表库未加载（可能离线），表格数据仍然可用'));
+    return;
+  }
+  const inst = echarts.init(container);
+  const series = chart.multi
+    ? chart.series.map(s => ({ name: s.name, type: chart.type, data: s.data, smooth: true }))
+    : [{ name: chart.name, type: chart.type, data: chart.series[0].data, smooth: true }];
+  inst.setOption({
+    tooltip: { trigger: 'axis' },
+    legend: chart.multi ? { data: chart.series.map(s => s.name) } : undefined,
+    xAxis: { type: 'category', data: chart.xAxis },
+    yAxis: { type: 'value' },
+    series: series
+  });
+  window.addEventListener('resize', () => inst.resize());
+}
+
+function renderAnswer(data) {
+  const bubble = el('div', 'bubble');
+
+  bubble.appendChild(el('div', 'section-title', '结论'));
+  bubble.appendChild(el('div', 'conclusion', data.conclusion || '（结论生成失败，已降级，详见下方数据）'));
+
+  bubble.appendChild(el('div', 'section-title', '表格'));
+  bubble.appendChild(renderTable(data.table));
+
+  const chartTitle = !data.chart ? '图表（无数值列，跳过）'
+    : (data.chart.type === 'line' ? '图表 · 折线图（看趋势）' : '图表 · 柱状图（比大小）');
+  bubble.appendChild(el('div', 'section-title', chartTitle));
+  const chartBox = el('div', 'chart');
+  bubble.appendChild(chartBox);
+
+  const det = el('details');
+  det.appendChild(el('summary', null, '查看生成的 SQL'));
+  det.appendChild(el('pre', null, data.sql));
+  bubble.appendChild(det);
+
+  const wrap = el('div', 'msg bot');
+  wrap.appendChild(bubble);
+  chat.appendChild(wrap);
+  // 等节点插入 DOM 后再初始化图表，否则容器高度为 0
+  renderChart(data.chart, chartBox);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function ask(question) {
+  if (busy || !question.trim()) return;
+  busy = true;
+  sendBtn.disabled = true;
+
+  const uwrap = el('div', 'msg user');
+  uwrap.appendChild(el('div', 'bubble', question));
+  chat.appendChild(uwrap);
+  chat.scrollTop = chat.scrollHeight;
+
+  const twrap = el('div', 'msg bot');
+  const thinking = el('div', 'bubble thinking', '正在检索口径、生成 SQL 并执行…');
+  twrap.appendChild(thinking);
+  chat.appendChild(twrap);
+
+  try {
+    const resp = await fetch('/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question })
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    twrap.remove();
+    renderAnswer(data);
+  } catch (e) {
+    thinking.innerHTML = '<span style="color:#f53f3f">请求失败：' + e.message + '（确认服务还在运行）</span>';
+  } finally {
+    busy = false;
+    sendBtn.disabled = false;
+    input.value = '';
+    input.focus();
+  }
+}
+
+form.addEventListener('submit', e => { e.preventDefault(); ask(input.value); });
+window.ask = ask;
+</script>
+</body>
+</html>
