@@ -1,0 +1,677 @@
+{
+  "total": 13,
+  "hits": 12,
+  "accuracy": 0.9231,
+  "sql_errors": 0,
+  "wrong_results": 1,
+  "results": [
+    {
+      "id": "tsql_001",
+      "question": "2026年1月发布了多少张卡片？",
+      "model_sql": "SELECT COUNT(*) AS cnt\nFROM story_cards\nWHERE status = '已发布'\n  AND strftime('%Y-%m', published_at) = '2026-01';",
+      "retrieved_examples": [
+        {
+          "question": "每个月发布的卡片数是多少？",
+          "score": 0.8234
+        },
+        {
+          "question": "各状态卡片分别有多少张？",
+          "score": 0.6915
+        }
+      ],
+      "expected": {
+        "columns": [
+          "cnt"
+        ],
+        "rows": [
+          [
+            81
+          ]
+        ]
+      },
+      "hit": true,
+      "error_type": null,
+      "error_message": null,
+      "generated": {
+        "columns": [
+          "cnt"
+        ],
+        "rows": [
+          [
+            81
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tsql_002",
+      "question": "每个月发布的卡片数分别是多少？",
+      "model_sql": "SELECT strftime('%Y-%m', published_at) AS month, COUNT(*) AS cnt\nFROM story_cards\nWHERE status = '已发布'\nGROUP BY month\nORDER BY month;",
+      "retrieved_examples": [
+        {
+          "question": "每个月发布的卡片数是多少？",
+          "score": 0.9949
+        },
+        {
+          "question": "各状态卡片分别有多少张？",
+          "score": 0.7744
+        }
+      ],
+      "expected": {
+        "columns": [
+          "month",
+          "cnt"
+        ],
+        "rows": [
+          [
+            "2026-01",
+            81
+          ],
+          [
+            "2026-02",
+            87
+          ],
+          [
+            "2026-03",
+            174
+          ]
+        ]
+      },
+      "hit": true,
+      "error_type": null,
+      "error_message": null,
+      "generated": {
+        "columns": [
+          "month",
+          "cnt"
+        ],
+        "rows": [
+          [
+            "2026-01",
+            81
+          ],
+          [
+            "2026-02",
+            87
+          ],
+          [
+            "2026-03",
+            174
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tsql_003",
+      "question": "业务一组2026年3月的人均产出是多少？",
+      "model_sql": "SELECT ROUND(COUNT(c.card_id) * 1.0 / h.dev_count, 2) AS per_capita\nFROM teams t\nJOIN headcount_monthly h ON h.team_id = t.team_id AND h.stat_month = '2026-03'\nLEFT JOIN story_cards c ON c.team_id = t.team_id\n     AND strftime('%Y-%m', c.published_at) = '2026-03'\n     AND c.status = '已发布'\nWHERE t.team_name = '业务一组'\nGROUP BY t.team_name;",
+      "retrieved_examples": [
+        {
+          "question": "2026年3月各团队的人均产出从高到低是多少？",
+          "score": 0.8594
+        },
+        {
+          "question": "每个团队有多少开发人员？",
+          "score": 0.5369
+        }
+      ],
+      "expected": {
+        "columns": [
+          "per_capita"
+        ],
+        "rows": [
+          [
+            6.0
+          ]
+        ]
+      },
+      "hit": true,
+      "error_type": null,
+      "error_message": null,
+      "generated": {
+        "columns": [
+          "per_capita"
+        ],
+        "rows": [
+          [
+            6.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tsql_004",
+      "question": "2026年3月各团队的人均产出从高到低排名是怎样的？",
+      "model_sql": "SELECT t.team_name,\n       ROUND(COUNT(c.card_id) * 1.0 / h.dev_count, 2) AS per_capita\nFROM teams t\nJOIN headcount_monthly h ON h.team_id = t.team_id AND h.stat_month = '2026-03'\nLEFT JOIN story_cards c ON c.team_id = t.team_id\n     AND strftime('%Y-%m', c.published_at) = '2026-03'\n     AND c.status = '已发布'\nGROUP BY t.team_name\nORDER BY per_capita DESC;",
+      "retrieved_examples": [
+        {
+          "question": "2026年3月各团队的人均产出从高到低是多少？",
+          "score": 0.9796
+        },
+        {
+          "question": "每个团队有多少开发人员？",
+          "score": 0.5962
+        }
+      ],
+      "expected": {
+        "columns": [
+          "team_name",
+          "per_capita"
+        ],
+        "rows": [
+          [
+            "业务一组",
+            6.0
+          ],
+          [
+            "数据组",
+            1.8
+          ],
+          [
+            "平台组",
+            1.63
+          ],
+          [
+            "业务二组",
+            1.53
+          ],
+          [
+            "创新组",
+            0.0
+          ]
+        ]
+      },
+      "hit": true,
+      "error_type": null,
+      "error_message": null,
+      "generated": {
+        "columns": [
+          "team_name",
+          "per_capita"
+        ],
+        "rows": [
+          [
+            "业务一组",
+            6.0
+          ],
+          [
+            "数据组",
+            1.8
+          ],
+          [
+            "平台组",
+            1.63
+          ],
+          [
+            "业务二组",
+            1.53
+          ],
+          [
+            "创新组",
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tsql_005",
+      "question": "平台组2026年2月发布了多少张卡片？",
+      "model_sql": "SELECT COUNT(*) AS cnt\nFROM story_cards c\nJOIN teams t ON c.team_id = t.team_id\nWHERE t.team_name = '平台组'\n  AND c.status = '已发布'\n  AND strftime('%Y-%m', c.published_at) = '2026-02';",
+      "retrieved_examples": [
+        {
+          "question": "每个月发布的卡片数是多少？",
+          "score": 0.7834
+        },
+        {
+          "question": "各个团队的卡片总数是多少？",
+          "score": 0.7133
+        }
+      ],
+      "expected": {
+        "columns": [
+          "cnt"
+        ],
+        "rows": [
+          [
+            13
+          ]
+        ]
+      },
+      "hit": true,
+      "error_type": null,
+      "error_message": null,
+      "generated": {
+        "columns": [
+          "cnt"
+        ],
+        "rows": [
+          [
+            13
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tsql_006",
+      "question": "各状态的卡片分别有多少张？",
+      "model_sql": "SELECT status, COUNT(*) AS cnt FROM story_cards GROUP BY status ORDER BY cnt DESC;",
+      "retrieved_examples": [
+        {
+          "question": "各状态卡片分别有多少张？",
+          "score": 0.9821
+        },
+        {
+          "question": "各个团队的卡片总数是多少？",
+          "score": 0.8015
+        }
+      ],
+      "expected": {
+        "columns": [
+          "status",
+          "cnt"
+        ],
+        "rows": [
+          [
+            "已发布",
+            342
+          ],
+          [
+            "已取消",
+            36
+          ],
+          [
+            "开发完成",
+            51
+          ],
+          [
+            "待处理",
+            31
+          ],
+          [
+            "测试中",
+            35
+          ],
+          [
+            "进行中",
+            42
+          ]
+        ]
+      },
+      "hit": true,
+      "error_type": null,
+      "error_message": null,
+      "generated": {
+        "columns": [
+          "status",
+          "cnt"
+        ],
+        "rows": [
+          [
+            "已发布",
+            342
+          ],
+          [
+            "开发完成",
+            51
+          ],
+          [
+            "进行中",
+            42
+          ],
+          [
+            "已取消",
+            36
+          ],
+          [
+            "测试中",
+            35
+          ],
+          [
+            "待处理",
+            31
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tsql_007",
+      "question": "被取消的卡片有多少张？",
+      "model_sql": "SELECT COUNT(*) AS cnt FROM story_cards WHERE status = '已取消';",
+      "retrieved_examples": [
+        {
+          "question": "每个月发布的卡片数是多少？",
+          "score": 0.7368
+        },
+        {
+          "question": "各个团队的卡片总数是多少？",
+          "score": 0.7347
+        }
+      ],
+      "expected": {
+        "columns": [
+          "cnt"
+        ],
+        "rows": [
+          [
+            36
+          ]
+        ]
+      },
+      "hit": true,
+      "error_type": null,
+      "error_message": null,
+      "generated": {
+        "columns": [
+          "cnt"
+        ],
+        "rows": [
+          [
+            36
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tsql_008",
+      "question": "测试不通过的卡片有多少张？",
+      "model_sql": "SELECT COUNT(DISTINCT card_id) FROM test_records WHERE test_result = '不通过';",
+      "retrieved_examples": [
+        {
+          "question": "测试通过和没通过的各有多少条？",
+          "score": 0.8613
+        },
+        {
+          "question": "各状态卡片分别有多少张？",
+          "score": 0.7461
+        }
+      ],
+      "expected": {
+        "columns": [
+          "cnt"
+        ],
+        "rows": [
+          [
+            20
+          ]
+        ]
+      },
+      "hit": true,
+      "error_type": null,
+      "error_message": null,
+      "generated": {
+        "columns": [
+          "COUNT(DISTINCT card_id)"
+        ],
+        "rows": [
+          [
+            20
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tsql_009",
+      "question": "每个团队有多少名开发人员？",
+      "model_sql": "SELECT t.team_name, COUNT(*) AS dev_cnt\nFROM developers d\nJOIN teams t ON d.team_id = t.team_id\nWHERE d.role = '开发人员' AND d.emp_type <> '实习生'\nGROUP BY t.team_name\nORDER BY dev_cnt DESC;",
+      "retrieved_examples": [
+        {
+          "question": "每个团队有多少开发人员？",
+          "score": 0.9975
+        },
+        {
+          "question": "各个团队的卡片总数是多少？",
+          "score": 0.6917
+        }
+      ],
+      "expected": {
+        "columns": [
+          "team_name",
+          "dev_cnt"
+        ],
+        "rows": [
+          [
+            "业务一组",
+            20
+          ],
+          [
+            "业务二组",
+            15
+          ],
+          [
+            "创新组",
+            4
+          ],
+          [
+            "平台组",
+            8
+          ],
+          [
+            "数据组",
+            10
+          ]
+        ]
+      },
+      "hit": false,
+      "error_type": "wrong_result",
+      "error_message": null,
+      "generated": {
+        "columns": [
+          "team_name",
+          "dev_cnt"
+        ],
+        "rows": [
+          [
+            "业务一组",
+            21
+          ],
+          [
+            "业务二组",
+            16
+          ],
+          [
+            "数据组",
+            11
+          ],
+          [
+            "平台组",
+            9
+          ],
+          [
+            "创新组",
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tsql_010",
+      "question": "2026年3月发布卡片最多的团队是哪个？",
+      "model_sql": "SELECT t.team_name, COUNT(*) AS cnt\nFROM story_cards c\nJOIN teams t ON c.team_id = t.team_id\nWHERE c.status = '已发布'\n  AND strftime('%Y-%m', c.published_at) = '2026-03'\nGROUP BY t.team_name\nORDER BY cnt DESC\nLIMIT 1;",
+      "retrieved_examples": [
+        {
+          "question": "各个团队的卡片总数是多少？",
+          "score": 0.7241
+        },
+        {
+          "question": "每个月发布的卡片数是多少？",
+          "score": 0.7003
+        }
+      ],
+      "expected": {
+        "columns": [
+          "team_name"
+        ],
+        "rows": [
+          [
+            "业务一组"
+          ]
+        ]
+      },
+      "hit": true,
+      "error_type": null,
+      "error_message": null,
+      "generated": {
+        "columns": [
+          "team_name",
+          "cnt"
+        ],
+        "rows": [
+          [
+            "业务一组",
+            120
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tsql_011",
+      "question": "数据组2026年1月至3月累计发布了多少张卡片？",
+      "model_sql": "SELECT COUNT(*) AS cnt\nFROM story_cards c\nJOIN teams t ON c.team_id = t.team_id\nWHERE t.team_name = '数据组'\n  AND c.status = '已发布'\n  AND strftime('%Y-%m', c.published_at) BETWEEN '2026-01' AND '2026-03';",
+      "retrieved_examples": [
+        {
+          "question": "每个月发布的卡片数是多少？",
+          "score": 0.7891
+        },
+        {
+          "question": "各个团队的卡片总数是多少？",
+          "score": 0.7034
+        }
+      ],
+      "expected": {
+        "columns": [
+          "cnt"
+        ],
+        "rows": [
+          [
+            50
+          ]
+        ]
+      },
+      "hit": true,
+      "error_type": null,
+      "error_message": null,
+      "generated": {
+        "columns": [
+          "cnt"
+        ],
+        "rows": [
+          [
+            50
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tsql_012",
+      "question": "业务二组2026年3月的人均产出是多少？",
+      "model_sql": "SELECT ROUND(COUNT(c.card_id) * 1.0 / h.dev_count, 2) AS per_capita\nFROM teams t\nJOIN headcount_monthly h ON h.team_id = t.team_id AND h.stat_month = '2026-03'\nLEFT JOIN story_cards c ON c.team_id = t.team_id\n     AND strftime('%Y-%m', c.published_at) = '2026-03'\n     AND c.status = '已发布'\nWHERE t.team_name = '业务二组'\nGROUP BY t.team_name, h.dev_count;",
+      "retrieved_examples": [
+        {
+          "question": "2026年3月各团队的人均产出从高到低是多少？",
+          "score": 0.8035
+        },
+        {
+          "question": "每个月发布的卡片数是多少？",
+          "score": 0.5165
+        }
+      ],
+      "expected": {
+        "columns": [
+          "per_capita"
+        ],
+        "rows": [
+          [
+            1.53
+          ]
+        ]
+      },
+      "hit": true,
+      "error_type": null,
+      "error_message": null,
+      "generated": {
+        "columns": [
+          "per_capita"
+        ],
+        "rows": [
+          [
+            1.53
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tsql_013",
+      "question": "2026年3月各团队的人均产出分别是多少？没有发布卡片的团队也要列出，产出记为0。",
+      "model_sql": "SELECT t.team_name,\n       ROUND(COUNT(c.card_id) * 1.0 / h.dev_count, 2) AS per_capita\nFROM teams t\nJOIN headcount_monthly h ON h.team_id = t.team_id AND h.stat_month = '2026-03'\nLEFT JOIN story_cards c ON c.team_id = t.team_id\n     AND strftime('%Y-%m', c.published_at) = '2026-03'\n     AND c.status = '已发布'\nGROUP BY t.team_id, t.team_name, h.dev_count\nORDER BY per_capita DESC;",
+      "retrieved_examples": [
+        {
+          "question": "2026年3月各团队的人均产出从高到低是多少？",
+          "score": 0.8492
+        },
+        {
+          "question": "各个团队的卡片总数是多少？",
+          "score": 0.6885
+        }
+      ],
+      "expected": {
+        "columns": [
+          "team_name",
+          "per_capita"
+        ],
+        "rows": [
+          [
+            "业务一组",
+            6.0
+          ],
+          [
+            "数据组",
+            1.8
+          ],
+          [
+            "平台组",
+            1.63
+          ],
+          [
+            "业务二组",
+            1.53
+          ],
+          [
+            "创新组",
+            0.0
+          ]
+        ]
+      },
+      "hit": true,
+      "error_type": null,
+      "error_message": null,
+      "generated": {
+        "columns": [
+          "team_name",
+          "per_capita"
+        ],
+        "rows": [
+          [
+            "业务一组",
+            6.0
+          ],
+          [
+            "数据组",
+            1.8
+          ],
+          [
+            "平台组",
+            1.63
+          ],
+          [
+            "业务二组",
+            1.53
+          ],
+          [
+            "创新组",
+            0.0
+          ]
+        ]
+      }
+    }
+  ]
+}

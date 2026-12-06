@@ -1,0 +1,26 @@
+[
+  {
+    "question": "每个月发布的卡片数是多少？",
+    "sql": "SELECT strftime('%Y-%m', published_at) AS month, COUNT(*) AS cnt\nFROM story_cards\nWHERE status = '已发布'\nGROUP BY month\nORDER BY month;"
+  },
+  {
+    "question": "各个团队的卡片总数是多少？",
+    "sql": "SELECT t.team_name, COUNT(*) AS cnt\nFROM story_cards c\nJOIN teams t ON c.team_id = t.team_id\nGROUP BY t.team_name\nORDER BY cnt DESC;"
+  },
+  {
+    "question": "2026年3月各团队的人均产出从高到低是多少？",
+    "sql": "SELECT t.team_name,\n       ROUND(COUNT(c.card_id) * 1.0 / h.dev_count, 2) AS per_capita\nFROM teams t\nJOIN headcount_monthly h ON h.team_id = t.team_id AND h.stat_month = '2026-03'\nLEFT JOIN story_cards c ON c.team_id = t.team_id\n     AND strftime('%Y-%m', c.published_at) = '2026-03'\n     AND c.status = '已发布'\nGROUP BY t.team_name\nORDER BY per_capita DESC;"
+  },
+  {
+    "question": "各状态卡片分别有多少张？",
+    "sql": "SELECT status, COUNT(*) AS cnt\nFROM story_cards\nGROUP BY status\nORDER BY cnt DESC;"
+  },
+  {
+    "question": "测试通过和没通过的各有多少条？",
+    "sql": "SELECT test_result, COUNT(*) AS cnt\nFROM test_records\nGROUP BY test_result;"
+  },
+  {
+    "question": "每个团队有多少开发人员？",
+    "sql": "SELECT t.team_name, COUNT(*) AS dev_cnt\nFROM developers d\nJOIN teams t ON d.team_id = t.team_id\nWHERE d.role = '开发人员' AND (d.leave_date IS NULL OR d.leave_date > '2026-03-31')\nGROUP BY t.team_name\nORDER BY dev_cnt DESC;"
+  }
+]

@@ -1,0 +1,296 @@
+[
+  {
+    "id": "tsql_001",
+    "question": "2026年1月发布了多少张卡片？",
+    "standard_sql": "SELECT COUNT(*) AS cnt FROM story_cards WHERE status = '已发布' AND strftime('%Y-%m', published_at) = '2026-01';",
+    "ordered": false,
+    "expected": {
+      "columns": [
+        "cnt"
+      ],
+      "rows": [
+        [
+          81
+        ]
+      ]
+    }
+  },
+  {
+    "id": "tsql_002",
+    "question": "每个月发布的卡片数分别是多少？",
+    "standard_sql": "SELECT strftime('%Y-%m', published_at) AS month, COUNT(*) AS cnt FROM story_cards WHERE status = '已发布' GROUP BY month ORDER BY month;",
+    "ordered": true,
+    "expected": {
+      "columns": [
+        "month",
+        "cnt"
+      ],
+      "rows": [
+        [
+          "2026-01",
+          81
+        ],
+        [
+          "2026-02",
+          87
+        ],
+        [
+          "2026-03",
+          174
+        ]
+      ]
+    }
+  },
+  {
+    "id": "tsql_003",
+    "question": "业务一组2026年3月的人均产出是多少？",
+    "standard_sql": "SELECT ROUND(COUNT(c.card_id) * 1.0 / h.dev_count, 2) AS per_capita FROM teams t JOIN headcount_monthly h ON h.team_id = t.team_id AND h.stat_month = '2026-03' LEFT JOIN story_cards c ON c.team_id = t.team_id AND strftime('%Y-%m', c.published_at) = '2026-03' AND c.status = '已发布' WHERE t.team_name = '业务一组' GROUP BY t.team_name;",
+    "ordered": false,
+    "expected": {
+      "columns": [
+        "per_capita"
+      ],
+      "rows": [
+        [
+          6.0
+        ]
+      ]
+    }
+  },
+  {
+    "id": "tsql_004",
+    "question": "2026年3月各团队的人均产出从高到低排名是怎样的？",
+    "standard_sql": "SELECT t.team_name, ROUND(COUNT(c.card_id) * 1.0 / h.dev_count, 2) AS per_capita FROM teams t JOIN headcount_monthly h ON h.team_id = t.team_id AND h.stat_month = '2026-03' LEFT JOIN story_cards c ON c.team_id = t.team_id AND strftime('%Y-%m', c.published_at) = '2026-03' AND c.status = '已发布' GROUP BY t.team_name ORDER BY per_capita DESC;",
+    "ordered": true,
+    "expected": {
+      "columns": [
+        "team_name",
+        "per_capita"
+      ],
+      "rows": [
+        [
+          "业务一组",
+          6.0
+        ],
+        [
+          "数据组",
+          1.8
+        ],
+        [
+          "平台组",
+          1.63
+        ],
+        [
+          "业务二组",
+          1.53
+        ],
+        [
+          "创新组",
+          0.0
+        ]
+      ]
+    }
+  },
+  {
+    "id": "tsql_005",
+    "question": "平台组2026年2月发布了多少张卡片？",
+    "standard_sql": "SELECT COUNT(*) AS cnt FROM story_cards c JOIN teams t ON c.team_id = t.team_id WHERE t.team_name = '平台组' AND c.status = '已发布' AND strftime('%Y-%m', c.published_at) = '2026-02';",
+    "ordered": false,
+    "expected": {
+      "columns": [
+        "cnt"
+      ],
+      "rows": [
+        [
+          13
+        ]
+      ]
+    }
+  },
+  {
+    "id": "tsql_006",
+    "question": "各状态的卡片分别有多少张？",
+    "standard_sql": "SELECT status, COUNT(*) AS cnt FROM story_cards GROUP BY status;",
+    "ordered": false,
+    "expected": {
+      "columns": [
+        "status",
+        "cnt"
+      ],
+      "rows": [
+        [
+          "已发布",
+          342
+        ],
+        [
+          "已取消",
+          36
+        ],
+        [
+          "开发完成",
+          51
+        ],
+        [
+          "待处理",
+          31
+        ],
+        [
+          "测试中",
+          35
+        ],
+        [
+          "进行中",
+          42
+        ]
+      ]
+    }
+  },
+  {
+    "id": "tsql_007",
+    "question": "被取消的卡片有多少张？",
+    "standard_sql": "SELECT COUNT(*) AS cnt FROM story_cards WHERE status = '已取消';",
+    "ordered": false,
+    "expected": {
+      "columns": [
+        "cnt"
+      ],
+      "rows": [
+        [
+          36
+        ]
+      ]
+    }
+  },
+  {
+    "id": "tsql_008",
+    "question": "测试不通过的卡片有多少张？",
+    "standard_sql": "SELECT COUNT(DISTINCT card_id) AS cnt FROM test_records WHERE test_result = '不通过';",
+    "ordered": false,
+    "expected": {
+      "columns": [
+        "cnt"
+      ],
+      "rows": [
+        [
+          20
+        ]
+      ]
+    }
+  },
+  {
+    "id": "tsql_009",
+    "question": "每个团队有多少名开发人员？",
+    "standard_sql": "SELECT t.team_name, COUNT(*) AS dev_cnt FROM developers d JOIN teams t ON d.team_id = t.team_id WHERE d.role = '开发人员' AND (d.leave_date IS NULL OR d.leave_date > '2026-03-31') GROUP BY t.team_name;",
+    "ordered": false,
+    "expected": {
+      "columns": [
+        "team_name",
+        "dev_cnt"
+      ],
+      "rows": [
+        [
+          "业务一组",
+          20
+        ],
+        [
+          "业务二组",
+          15
+        ],
+        [
+          "创新组",
+          4
+        ],
+        [
+          "平台组",
+          8
+        ],
+        [
+          "数据组",
+          10
+        ]
+      ]
+    }
+  },
+  {
+    "id": "tsql_010",
+    "question": "2026年3月发布卡片最多的团队是哪个？",
+    "standard_sql": "SELECT t.team_name FROM teams t JOIN story_cards c ON c.team_id = t.team_id WHERE c.status = '已发布' AND strftime('%Y-%m', c.published_at) = '2026-03' GROUP BY t.team_name ORDER BY COUNT(*) DESC LIMIT 1;",
+    "ordered": true,
+    "expected": {
+      "columns": [
+        "team_name"
+      ],
+      "rows": [
+        [
+          "业务一组"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "tsql_011",
+    "question": "数据组2026年1月至3月累计发布了多少张卡片？",
+    "standard_sql": "SELECT COUNT(*) AS cnt FROM story_cards c JOIN teams t ON c.team_id = t.team_id WHERE t.team_name = '数据组' AND c.status = '已发布' AND published_at BETWEEN '2026-01-01' AND '2026-03-31';",
+    "ordered": false,
+    "expected": {
+      "columns": [
+        "cnt"
+      ],
+      "rows": [
+        [
+          50
+        ]
+      ]
+    }
+  },
+  {
+    "id": "tsql_012",
+    "question": "业务二组2026年3月的人均产出是多少？",
+    "standard_sql": "SELECT ROUND(COUNT(c.card_id) * 1.0 / h.dev_count, 2) AS per_capita FROM teams t JOIN headcount_monthly h ON h.team_id = t.team_id AND h.stat_month = '2026-03' LEFT JOIN story_cards c ON c.team_id = t.team_id AND strftime('%Y-%m', c.published_at) = '2026-03' AND c.status = '已发布' WHERE t.team_name = '业务二组' GROUP BY t.team_name;",
+    "ordered": false,
+    "expected": {
+      "columns": [
+        "per_capita"
+      ],
+      "rows": [
+        [
+          1.53
+        ]
+      ]
+    }
+  },
+  {
+    "id": "tsql_013",
+    "question": "2026年3月各团队的人均产出分别是多少？没有发布卡片的团队也要列出，产出记为0。",
+    "standard_sql": "SELECT t.team_name, ROUND(COUNT(c.card_id) * 1.0 / h.dev_count, 2) AS per_capita FROM teams t JOIN headcount_monthly h ON h.team_id = t.team_id AND h.stat_month = '2026-03' LEFT JOIN story_cards c ON c.team_id = t.team_id AND strftime('%Y-%m', c.published_at) = '2026-03' AND c.status = '已发布' GROUP BY t.team_name ORDER BY per_capita DESC;",
+    "ordered": true,
+    "expected": {
+      "columns": [
+        "team_name",
+        "per_capita"
+      ],
+      "rows": [
+        [
+          "业务一组",
+          6.0
+        ],
+        [
+          "数据组",
+          1.8
+        ],
+        [
+          "平台组",
+          1.63
+        ],
+        [
+          "业务二组",
+          1.53
+        ],
+        [
+          "创新组",
+          0.0
+        ]
+      ]
+    }
+  }
+]

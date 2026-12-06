@@ -1,0 +1,140 @@
+[
+  {
+    "id": "q_0001",
+    "question": "实习生算不算在分母里？",
+    "relevant_excerpt": "实习生 | 不计入分母",
+    "ground_truth": "不算，实习生不计入分母。",
+    "answer_type": "边界型",
+    "difficulty": "medium"
+  },
+
+  {
+    "id": "q_0002",
+    "question": "月人均故事数如何统计？",
+    "relevant_excerpt": "人均产出（月人均故事数）：衡量团队当月研发交付效率的核心指标，等于团队当月发布的故事卡片总量除以当月团队在职开发人员总数。",
+    "ground_truth": "月人均故事数 = 团队当月总故事卡片量 / 当月团队总人数，保留两位小数。",
+    "answer_type": "同义改写",
+    "difficulty": "easy"
+  },
+
+  {
+    "id": "q_0003",
+    "question": "一个人一个月平均做多少卡片？",
+    "relevant_excerpt": [
+      "人均产出（月人均故事数）：衡量团队当月研发交付效率的核心指标，等于团队当月发布的故事卡片总量除以当月团队在职开发人员总数。",
+      "月人均故事数 = 团队当月总故事卡片量 / 当月团队总人数",
+      "月人均故事数 = 120 / 20 = 6.00"
+    ],
+    "ground_truth": "月人均故事数 = 团队当月总故事卡片量 / 当月团队总人数，保留两位小数。",
+    "answer_type": "同义改写",
+    "difficulty": "easy"
+  },
+
+  {
+    "id": "q_0004",
+    "question": "我想了解月人均故事数规则",
+    "relevant_excerpt": "人均产出（月人均故事数）：衡量团队当月研发交付效率的核心指标，等于团队当月发布的故事卡片总量除以当月团队在职开发人员总数。",
+    "ground_truth": "月人均故事数 = 团队当月总故事卡片量 / 当月团队总人数，保留两位小数。",
+    "answer_type": "同义改写",
+    "difficulty": "easy"
+  },
+
+  {
+    "id": "q_0005",
+    "question": "人均故事数是月人均还是日人均",
+    "relevant_excerpt": "人均产出（月人均故事数）：衡量团队当月研发交付效率的核心指标，等于团队当月发布的故事卡片总量除以当月团队在职开发人员总数。",
+    "ground_truth": "是月人均，月人均故事数 = 团队当月总故事卡片量 / 当月团队总人数。",
+    "answer_type": "同义改写",
+    "difficulty": "easy"
+  },
+
+  {
+    "id": "q_0006",
+    "question": "月中离职的人按天折算吗？",
+    "relevant_excerpt": "月中入职且月末在职者计入（不按天折算）",
+    "ground_truth": "不按天折算，按当月最后一天的在职状态统计；月末已离职者不计入。",
+    "answer_type": "边界型",
+    "difficulty": "medium"
+  },
+
+  {
+    "id": "q_0007",
+    "question": "去年无数据会算同比吗",
+    "relevant_excerpt": "去年同期数据缺失（如团队去年才成立） | 不计算同比，报告中标注「无同比数据」",
+    "ground_truth": "不算同比，报告中标注「无同比数据」。",
+    "answer_type": "边界型",
+    "difficulty": "medium"
+  },
+
+  {
+    "id": "q_0008",
+    "question": "上个月无数据会算环比吗",
+    "relevant_excerpt": "上月数据缺失 | 不计算环比，标注「无环比数据」",
+    "ground_truth": "不算环比，标注「无环比数据」。",
+    "answer_type": "边界型",
+    "difficulty": "medium"
+  },
+
+  {
+    "id": "q_0009",
+    "question": "当月发布完成在下个月的故事会算到这个月吗",
+    "relevant_excerpt": "卡片发布时间与完成时间跨月 | 以发布时间所属月份为准",
+    "ground_truth": "以发布时间所属月份为准，算到发布当月，不追溯完成时间。",
+    "answer_type": "边界型",
+    "difficulty": "medium"
+  },
+
+  {
+    "id": "q_0010",
+    "question": "卡片什么状态才算产出？",
+    "relevant_excerpt": "「待处理」「进行中」「开发完成」「测试中」的卡片**不计入**产出；「已取消」的卡片不计入产出。",
+    "ground_truth": "只有「已发布」状态的卡片计入产出，按发布时间归属月份；待处理、进行中、开发完成、测试中、已取消均不计入。",
+    "answer_type": "跨文档综合",
+    "difficulty": "medium"
+  },
+
+  {
+    "id": "q_0011",
+    "question": "核对发现数据差异了怎么办？",
+    "relevant_excerpt": "1. **拉数**：数据组于每月第 1 个工作日，从卡片管理系统导出上月全量卡片 Excel。",
+    "ground_truth": "团队在 2 个工作日内反馈差异，数据组复核确认属实的予以修正，双方确认后数据冻结。",
+    "answer_type": "跨文档综合",
+    "difficulty": "medium"
+  },
+
+  {
+    "id": "q_0012",
+    "question": "卡片状态怎么影响人均产出？",
+    "relevant_excerpt": "人均产出的分子只统计状态为「已发布」的卡片",
+    "ground_truth": "只有「已发布」的卡片计入分子，按发布时间判定归属月份；其余状态（含已取消）都不计入，因此状态定义直接决定人均产出的分子。",
+    "answer_type": "跨文档综合",
+    "difficulty": "hard"
+  },
+
+  {
+    "id": "q_0013",
+    "question": "卡片状态记录错误了，数据怎么修正？",
+    "relevant_excerpt": "卡片状态记录错误 | 由数据核对流程修正（见数据核对流程文档），修正后按修正结果统计",
+    "ground_truth": "由数据核对流程修正：团队反馈差异后数据组复核确认属实再修正，修正结果按新状态统计产出。",
+    "answer_type": "跨文档综合",
+    "difficulty": "hard"
+  },
+
+  {
+    "id": "q_0014",
+    "question": "今年团建预算是多少？",
+    "relevant_excerpt": "",
+    "ground_truth": "应拒答：语料中没有该信息。",
+    "answer_type": "无答案拒答",
+    "difficulty": "easy"
+  },
+
+  {
+    "id": "q_0015",
+    "question": "CEO 是谁？",
+    "relevant_excerpt": "",
+    "ground_truth": "应拒答：语料中没有该信息。",
+    "answer_type": "无答案拒答",
+    "difficulty": "easy"
+  }
+]
