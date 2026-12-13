@@ -1,0 +1,31 @@
+# 智能问数与数据分析智能体 —— 运行依赖
+# Python 3.13（本机验证版本 3.13.14）
+# 安装：pip install -r requirements.txt
+# 注：mcp 包在部分国内镜像缺失，若失败改用官方源 -i https://pypi.org/simple
+
+# —— 对话模型 / 结构化输出 ——
+openai==3.60.0
+
+# —— 环境变量 ——
+python-dotenv==1.2.4
+
+# —— 检索（bge-m3 embedding 走 SiliconFlow，用 openai 兼容接口）——
+# 无需额外 SDK，openai 已覆盖
+
+# —— Agent 编排（阶段三 Function Calling / LangGraph）——
+langchain-openai==1.8.7
+langgraph==1.2.25
+
+# —— MCP Server（阶段三 W11）——
+mcp==2.3.0
+
+# —— 服务化（阶段二 W7 FastAPI 套壳）——
+fastapi==0.165.2
+uvicorn==0.55.0
+pydantic==2.14.4
+
+# —— 通用 ——
+typing_extensions==4.16.0
+
+# —— 可选：录制演示 GIF（record_demo.py 用，不跑录制可不装）——
+# playwright==1.65.3
